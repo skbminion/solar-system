@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Three.js Solar System</title>
+    <style>
+        body { margin: 0; }
+        canvas { display: block; }
+        #controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white; /* Màu chữ trắng */
+            z-index: 100; /* Đảm bảo hiển thị trên canvas */
+            background: rgba(0, 0, 0, 0.7); /* Nền đen mờ */
+            padding: 10px;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            font-family: Arial, sans-serif;
+        }
+        #speedSlider {
+            width: 150px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Lensflare.js"></script>
+    <div id="controls">
+        <label for="speedSlider">Tốc độ Mô Phỏng:</label>
+        <input type="range" id="speedSlider" min="0.0" max="2.0" step="0.1" value="0.5">
+        <span id="speedValue">0.5</span>
+
+        <label for="brightnessSlider" style="margin-top: 10px;">Độ Sáng Milky Way:</label>
+        <input type="range" id="brightnessSlider" min="0.1" max="10.0" step="0.1" value="1.0">
+        <span id="brightnessValue">1.0</span>
+
+        <label for="sunlightSlider" style="margin-top: 10px;">Độ Sáng Mặt Trời:</label>
+        <input type="range" id="sunlightSlider" min="0.0" max="5.0" step="0.1" value="2.0">
+        <span id="sunlightValue">2.0</span>
+        
+        <label for="ambientSlider" style="margin-top: 10px;">Độ Sáng Giao Diện:</label>
+        <input type="range" id="ambientSlider" min="0.0" max="1.0" step="0.05" value="0.33">
+        <span id="ambientValue">0.33</span>
+    </div>
+    <script src="./main.js"></script>
+</body>
+</html>
