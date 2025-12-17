@@ -6,6 +6,7 @@
     <style>
         body { margin: 0; }
         canvas { display: block; }
+
         #controls {
             position: absolute;
             top: 10px;
@@ -21,9 +22,33 @@
             align-items: flex-start;
             font-family: Arial, sans-serif;
         }
+
         #speedSlider {
             width: 150px;
             margin-top: 5px;
+        }
+
+        #label-container {
+            position: fixed; /* Đảm bảo nó luôn nằm trên canvas */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Rất quan trọng: cho phép click xuyên qua để tương tác 3D */
+        }
+
+        .planet-label {
+            position: absolute;
+            color: white;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            background-color: rgba(0, 0, 0, 0.5); /* Nền mờ cho dễ đọc */
+            padding: 2px 5px;
+            border-radius: 3px;
+            /* Khởi tạo với độ trong suốt 0 (ẩn) */
+            opacity: 0; 
+            transition: opacity 0.5s; /* Chuyển đổi mượt mà khi hiện/ẩn */
+            transform: translate(-50%, -100%); /* Căn giữa và đặt trên hành tinh */
         }
     </style>
 </head>
@@ -31,9 +56,16 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Lensflare.js"></script>
+    <script src="https://unpkg.com/three@0.134.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://unpkg.com/three@0.134.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://unpkg.com/three@0.134.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://unpkg.com/three@0.134.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://unpkg.com/three@0.134.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://unpkg.com/three@0.134.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <div id="label-container"></div>
     <div id="controls">
         <label for="speedSlider">Tốc độ Mô Phỏng:</label>
-        <input type="range" id="speedSlider" min="0.0" max="2.0" step="0.1" value="0.5">
+        <input type="range" id="speedSlider" min="0.0" max="10.0" step="0.1" value="0.5">
         <span id="speedValue">0.5</span>
 
         <label for="brightnessSlider" style="margin-top: 10px;">Độ Sáng Milky Way:</label>
@@ -41,12 +73,52 @@
         <span id="brightnessValue">1.0</span>
 
         <label for="sunlightSlider" style="margin-top: 10px;">Độ Sáng Mặt Trời:</label>
-        <input type="range" id="sunlightSlider" min="0.0" max="5.0" step="0.1" value="2.0">
-        <span id="sunlightValue">2.0</span>
+        <input type="range" id="sunlightSlider" min="0.0" max="5.0" step="0.1" value="1.5">
+        <span id="sunlightValue">1.5</span>
         
-        <label for="ambientSlider" style="margin-top: 10px;">Độ Sáng Giao Diện:</label>
-        <input type="range" id="ambientSlider" min="0.0" max="1.0" step="0.05" value="0.33">
-        <span id="ambientValue">0.33</span>
+        <label for="ambientSlider" style="margin-top: 10px;">Ambient Light:</label>
+        <input type="range" id="ambientSlider" min="0.0" max="1.0" step="0.05" value="0.7">
+        <span id="ambientValue">0.7</span>
+
+        <hr style="margin: 10px 0;">
+        <div style="margin-bottom: 10px;">
+            <label for="eclipse-control">
+                <input type="checkbox" id="eclipse-control" checked> 
+                Dừng và thông báo khi <br> 
+                Nhật thực / Nguyệt thực
+            </label>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label for="bloom-toggle">
+                <input type="checkbox" id="bloom-toggle" checked> 
+                Hiệu ứng Bloom (Phát sáng - Nhật thực)
+            </label>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            <label for="corona-toggle">
+                <input type="checkbox" id="corona-toggle" checked> 
+                Hiệu ứng Corona (Mặt trăng - Nhật thực)
+            </label>
+        </div>
+
+        <label for="coronaSizeSlider" style="margin-top: 10px;">Corona Size (Phạm vi):</label>
+        <input type="range" id="coronaSizeSlider" min="1.0" max="10.0" step="0.5" value="2.0">
+        <span id="coronaSizeValue">2.0</span>
+
+        <label for="coronaGlowSlider" style="margin-top: 10px;">Corona Glow (Độ tỏa):</label>
+        <input type="range" id="coronaGlowSlider" min="0.1" max="0.9" step="0.05" value="0.25">
+        <span id="coronaGlowValue">0.25</span>
+
+        <label for="coronaBrightnessSlider" style="margin-top: 10px;">Độ sáng Corona:</label>
+        <input type="range" id="coronaBrightnessSlider" min="0.0" max="1.0" step="0.05" value="0.3">
+        <span id="coronaBrightnessValue">0.3</span>
+
+        <hr style="margin: 10px 0;">
+        <button id="exit-tracking-button" style="display: none; width: 100%;">
+            Thoát theo dõi hành tinh
+        </button>
     </div>
     <script src="./main.js"></script>
 </body>
